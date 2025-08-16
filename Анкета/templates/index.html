@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рыболовная Анкета - Озеро Форели</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Водная рябь на фоне */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(255,255,255,0.06) 0%, transparent 50%);
+            animation: ripple 8s ease-in-out infinite;
+            z-index: -2;
+        }
+
+        @keyframes ripple {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(180deg); }
+        }
+
+        /* Плавающие рыбки */
+        .fish {
+            position: fixed;
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.8);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
+            z-index: -1;
+            animation: swimLeft 20s linear infinite;
+        }
+
+        .fish:nth-child(1) {
+            top: 15%;
+            left: -100px;
+            font-size: 5rem;
+            animation: swimLeft 25s linear infinite;
+        }
+
+        .fish:nth-child(2) {
+            top: 35%;
+            right: -100px;
+            font-size: 4.5rem;
+            animation: swimRight 22s linear infinite;
+        }
+
+        .fish:nth-child(3) {
+            top: 65%;
+            left: -100px;
+            font-size: 4rem;
+            animation: swimLeft 28s linear infinite;
+        }
+
+        .fish:nth-child(4) {
+            top: 85%;
+            right: -100px;
+            font-size: 5.5rem;
+            animation: swimRight 30s linear infinite;
+        }
+
+        @keyframes swimLeft {
+            0% { transform: translateX(-100px) scaleX(1); }
+            100% { transform: translateX(calc(100vw + 100px)) scaleX(1); }
+        }
+
+        @keyframes swimRight {
+            0% { transform: translateX(calc(100vw + 100px)) scaleX(-1); }
+            100% { transform: translateX(-100px) scaleX(-1); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .title {
+            font-size: 3.5rem;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            margin-bottom: 40px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1);
+            transform: translateZ(0);
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.4),
+                0 0 0 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .question-card[data-question-id="4"] {
+            opacity: 0.3;
+            pointer-events: none;
+            transform: translateY(20px) scale(0.95);
+        }
+
+        .question-card[data-question-id="4"].show {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0) scale(1);
+        }
+
+        .question-card[data-question-id="4"] .question-text {
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.4s ease;
+        }
+
+        .question-card[data-question-id="4"].show .question-text {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            color: #ffffff;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .glossy-select {
+            width: 100%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            font-size: 1.2rem;
+            color: #ffffff;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .glossy-select:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .glossy-select option {
+            background: #2a5298;
+            color: #ffffff;
+        }
+
+        .comment-box {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            color: #ffffff;
+            backdrop-filter: blur(10px);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.4s ease;
+        }
+
+        .comment-box.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .comment-box.emoji-comment {
+            font-size: 3rem;
+            padding: 30px;
+        }
+
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 25px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border: none;
+            border-radius: 15px;
+            font-size: 1.4rem;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 30px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(76, 175, 80, 0.6);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-content {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .result-content.show {
+            transform: scale(1);
+        }
+
+        .result-text {
+            font-size: 1.8rem;
+            color: #ffffff;
+            margin-bottom: 30px;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .title {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1.2rem;
+            }
+
+            .question-card {
+                padding: 25px;
+            }
+
+            .question-text {
+                font-size: 1.5rem;
+            }
+
+            .glossy-select {
+                padding: 15px;
+                font-size: 1.1rem;
+            }
+
+            .comment-box {
+                font-size: 1.1rem;
+                padding: 20px;
+            }
+
+            .comment-box.emoji-comment {
+                font-size: 2.5rem;
+                padding: 25px;
+            }
+
+            .submit-btn {
+                padding: 20px;
+                font-size: 1.2rem;
+            }
+
+            .result-content {
+                padding: 30px;
+                margin: 20px;
+            }
+
+            .result-text {
+                font-size: 1.5rem;
+            }
+
+            .fish {
+                font-size: 3rem;
+            }
+
+            .fish:nth-child(1) { font-size: 3.5rem; }
+            .fish:nth-child(2) { font-size: 3.2rem; }
+            .fish:nth-child(3) { font-size: 3rem; }
+            .fish:nth-child(4) { font-size: 3.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Плавающие рыбки -->
+    <div class="fish">🐟</div>
+    <div class="fish">🐠</div>
+    <div class="fish">🐡</div>
+    <div class="fish">🐟</div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="title">🎣 Рыболовная Анкета</h1>
+            <p class="subtitle">Узнай свою рыболовную личность!</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+
+        <form id="questionnaire">
+            {% for question in questions %}
+            <div class="question-card" data-question-id="{{ question.id }}">
+                <h3 class="question-text" id="question-text-{{ question.id }}">{{ question.question }}</h3>
+                <select class="glossy-select" name="question_{{ question.id }}" required>
+                    <option value="">Выберите ответ...</option>
+                    {% for option in question.options %}
+                    <option value="{{ option }}">{{ option }}</option>
+                    {% endfor %}
+                </select>
+                <div class="comment-box" id="comment-{{ question.id }}"></div>
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">Получить результат! 🎣</button>
+        </form>
+    </div>
+
+    <!-- Модальное окно с результатом -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content" id="resultContent">
+            <div class="result-text" id="resultText"></div>
+            <button class="close-btn" onclick="closeModal()">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        let answeredQuestions = 0;
+        const totalQuestions = {{ questions|length }};
+
+        // Обновление прогресс-бара
+        function updateProgress() {
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        // Получение комментария
+        function getComment(questionId, selectedOption) {
+            fetch('/get_comment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    question_id: questionId,
+                    selected_option: selectedOption
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const commentBox = document.getElementById(`comment-${questionId}`);
+                commentBox.textContent = data.comment;
+                if (questionId == 3) {
+                    commentBox.classList.add('emoji-comment');
+                }
+                commentBox.classList.add('show');
+                
+                // Обновляем прогресс
+                if (!commentBox.dataset.answered) {
+                    answeredQuestions++;
+                    commentBox.dataset.answered = 'true';
+                    updateProgress();
+                }
+
+                // Если это 3-й вопрос, обновляем 4-й
+                if (questionId == 3) {
+                    updateQuestion4(selectedOption);
+                }
+            });
+        }
+
+        // Обновление 4-го вопроса
+        function updateQuestion4(answer3) {
+            fetch('/get_question_4', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ answer_3: answer3 })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const question4Text = document.getElementById('question-text-4');
+                const question4Card = document.querySelector('[data-question-id="4"]');
+                question4Text.textContent = data.question;
+                question4Card.classList.add('show');
+            });
+        }
+
+        // Обработчики событий для select
+        document.querySelectorAll('.glossy-select').forEach(select => {
+            select.addEventListener('change', function() {
+                const questionId = parseInt(this.closest('.question-card').dataset.questionId);
+                const selectedOption = this.value;
+                const commentBox = document.getElementById(`comment-${questionId}`);
+
+                if (selectedOption) {
+                    getComment(questionId, selectedOption);
+                } else {
+                    commentBox.classList.remove('show', 'emoji-comment');
+                    if (commentBox.dataset.answered) {
+                        answeredQuestions--;
+                        delete commentBox.dataset.answered;
+                        updateProgress();
+                    }
+                }
+            });
+        });
+
+        // Обработка отправки формы
+        document.getElementById('questionnaire').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            fetch('/get_final_result')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('resultText').textContent = data.result;
+                document.getElementById('resultModal').style.display = 'flex';
+                
+                // Анимация появления
+                setTimeout(() => {
+                    document.getElementById('resultContent').classList.add('show');
+                }, 100);
+            });
+        });
+
+        // Закрытие модального окна
+        function closeModal() {
+            document.getElementById('resultContent').classList.remove('show');
+            setTimeout(() => {
+                document.getElementById('resultModal').style.display = 'none';
+            }, 300);
+        }
+
+        // Закрытие по клику вне модального окна
+        document.getElementById('resultModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

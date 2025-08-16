@@ -1,0 +1,16 @@
+{
+  "name": "bug-project",
+  "version": "1.0.0",
+  "description": "Test project for debugging Cursor issues",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Hello from test script\"",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "lodash": "^4.17.21"
+  },
+  "keywords": ["test", "debug"],
+  "author": "Your Name",
+  "license": "MIT"
+}

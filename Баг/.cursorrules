@@ -1,0 +1,86 @@
+# Cursor Rules Configuration
+# This file configures how Cursor behaves in this project
+
+# Git configuration
+git.enabled = true
+git.autoFetch = false
+git.confirmSync = false
+git.autoRepositoryDetection = true
+git.ignoreSubmodules = false
+
+# Composer (AI) configuration
+composer.enabled = true
+composer.timeout = 30000
+composer.maxTokens = 4000
+composer.preferredRemote = "origin"
+composer.backgroundEnabled = false
+
+# API and Extensions configuration
+extensions.enableProposedApi = false
+extensions.ignoreProposedApi = true
+extensions.autoUpdate = false
+
+# Workbench configuration
+workbench.enableExperiments = false
+workbench.settings.enableNaturalLanguageSearch = true
+workbench.search.experimental.solidJSLeakDetection = false
+workbench.tree.indent = 20
+workbench.tree.renderIndentGuides = "none"
+workbench.list.smoothScrolling = false
+workbench.tree.expandMode = "singleClick"
+
+# Language Models configuration
+languageModels.enabled = true
+languageModels.provider = "default"
+
+# MCP (Model Context Protocol) configuration
+mcp.enabled = true
+mcp.autoApproveServers = false
+mcp.disabledServers = []
+
+# Composer state persistence
+composer.persistentChatMetadata = true
+composer.shouldHideWarning = false
+composer.needsInitialOpening = false
+composer.indexingData = true
+
+# Snippet learning
+snippets.eligibleForLearning = true
+
+# Search provider configuration
+search.provider = "file"
+search.waitForProvider = false
+search.useGlobalIgnoreFiles = true
+search.useParentIgnoreFiles = true
+search.followSymlinks = false
+search.smartCase = true
+
+# Terminal configuration
+terminal.integrated.shell.windows = "C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+terminal.integrated.autoRestart = true
+
+# File watching
+files.watcherExclude = {
+    "**/node_modules/**": true,
+    "**/.git/**": true,
+    "**/dist/**": true
+}
+
+# Search configuration
+search.exclude = {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/dist": true
+}
+
+# Performance optimizations
+files.exclude = {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/dist": true,
+    "**/*.log": true
+}
+
+# Error handling
+telemetry.enableCrashReporter = false
+telemetry.enableTelemetry = false

@@ -1,0 +1,5 @@
+pyTelegramBotAPI
+gigachat
+python-dotenv
+PyPDF2
+yandex-cloud-ml-sdk
